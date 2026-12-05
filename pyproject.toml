@@ -34,7 +34,7 @@ device = [
   "filelock>=3.15",
   "protobuf>=7.35.1,<8",
   "websockets>=11.0.3,<12",
-  "dwarf_python_api @ git+https://github.com/stevejcl/dwarf_python_api@b0717a12b34e693462c26b99e2273f3a328ed352",
+  "dwarf_python_api @ git+https://github.com/regnull/dwarf_python_api@6aef1509909beb75469bcd8dc2363865e974865e",
 ]
 build = [
   "Pillow>=11",
