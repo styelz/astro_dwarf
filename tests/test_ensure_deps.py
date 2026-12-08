@@ -81,5 +81,21 @@ class GitPinTests(unittest.TestCase):
         self.assertEqual(ensure_deps.vcs_pin_gap("protobuf>=7.35.1,<8", ""), "")
 
 
+class PySideReleasePinTests(unittest.TestCase):
+    def test_frozen_linux_build_stays_on_6_12_0(self):
+        from packaging.requirements import Requirement
+        from packaging.version import Version
+
+        pins = [
+            Requirement(raw)
+            for raw in ensure_deps._declared_requirements()
+            if Requirement(raw).name.lower() == "pyside6"
+        ]
+        self.assertEqual(len(pins), 1)
+        spec = pins[0].specifier
+        self.assertIn(Version("6.12.0"), spec)
+        self.assertNotIn(Version("6.12.1"), spec)
+
+
 if __name__ == "__main__":
     unittest.main()

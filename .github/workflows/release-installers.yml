@@ -162,7 +162,25 @@ jobs:
         with:
           python-version: "3.12"
           architecture: ${{ matrix.python_arch }}
+      # setup-ffmpeg takes Apple Silicon builds from OSXExperts. That host
+      # answers 502/503, and the action then exits 4 before anything builds.
+      # Intel macOS still comes from evermeet.cx through the action.
       - uses: AnimMouse/setup-ffmpeg@v1.2.5
+        if: matrix.arch != 'arm64'
+      - name: Install static ffmpeg
+        if: matrix.arch == 'arm64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-all-errors --retry-delay 2 \
+            -o "$RUNNER_TEMP/ffmpeg.gz" \
+            "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz"
+          mkdir -p "$RUNNER_TEMP/ffmpeg-bin"
+          gzip -dc "$RUNNER_TEMP/ffmpeg.gz" > "$RUNNER_TEMP/ffmpeg-bin/ffmpeg"
+          chmod +x "$RUNNER_TEMP/ffmpeg-bin/ffmpeg"
+          echo "$RUNNER_TEMP/ffmpeg-bin" >> "$GITHUB_PATH"
+          file "$RUNNER_TEMP/ffmpeg-bin/ffmpeg" | grep -q 'arm64'
+          "$RUNNER_TEMP/ffmpeg-bin/ffmpeg" -version
 
       - name: Apply release version
         run: python packaging/bump_version.py --set ${{ env.VERSION }}
