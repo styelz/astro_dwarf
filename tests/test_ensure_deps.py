@@ -55,5 +55,31 @@ class RewriteLatin1SourcesTests(unittest.TestCase):
         self.assertEqual(ensure_deps.rewrite_latin1_sources(Path("does-not-exist")), [])
 
 
+class GitPinTests(unittest.TestCase):
+    PIN = (
+        "dwarf_python_api @ git+https://github.com/stevejcl/dwarf_python_api"
+        "@6aef1509909beb75469bcd8dc2363865e974865e"
+    )
+
+    def test_git_pin_reads_the_commit(self):
+        self.assertEqual(
+            ensure_deps.git_commit_pin(self.PIN),
+            "6aef1509909beb75469bcd8dc2363865e974865e",
+        )
+        self.assertEqual(ensure_deps.git_commit_pin("PySide6>=6.8,<7"), "")
+
+    def test_matching_commit_needs_no_install(self):
+        commit = "6aef1509909beb75469bcd8dc2363865e974865e"
+        self.assertEqual(ensure_deps.vcs_pin_gap(self.PIN, commit), "")
+
+    def test_old_commit_asks_for_the_pin(self):
+        gap = ensure_deps.vcs_pin_gap(self.PIN, "b0717a12b34e693462c26b99e2273f3a328ed352")
+        self.assertIn("dwarf_python_api", gap)
+        self.assertIn("need 6aef1509909b", gap)
+
+    def test_version_requirement_has_no_pin_gap(self):
+        self.assertEqual(ensure_deps.vcs_pin_gap("protobuf>=7.35.1,<8", ""), "")
+
+
 if __name__ == "__main__":
     unittest.main()

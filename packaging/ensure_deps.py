@@ -5,6 +5,7 @@ Prints a short reason on stdout so the start script can show it.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tomllib
@@ -23,6 +24,47 @@ def _requirement_name(raw: str) -> str:
     if " @ " in text:
         text = text.split(" @ ", 1)[0]
     return re.split(r"[\s<>=!~;\[]", text, maxsplit=1)[0].strip()
+
+
+def git_commit_pin(requirement: str) -> str:
+    """Commit at the end of a ``name @ git+...@commit`` requirement."""
+    text = requirement.split("#", 1)[0].strip()
+    if " @ " not in text:
+        return ""
+    url = text.split(" @ ", 1)[1].strip().strip("'\"")
+    if not url.startswith("git+"):
+        return ""
+    tail = url.split("://", 1)[-1]
+    if "@" not in tail:
+        return ""
+    return tail.rsplit("@", 1)[-1].split("#", 1)[0].strip()
+
+
+def vcs_pin_gap(requirement: str, installed_commit: str) -> str:
+    """A start-script reason when the installed checkout is not the pin."""
+    pin = git_commit_pin(requirement)
+    if not pin:
+        return ""
+    installed = str(installed_commit or "").strip()
+    if installed == pin:
+        return ""
+    name = _requirement_name(requirement) or requirement
+    have = installed[:12] if installed else "unknown"
+    return f"{name} {have} (need {pin[:12]})"
+
+
+def installed_vcs_commit(name: str) -> str:
+    try:
+        from importlib.metadata import distribution
+
+        raw = distribution(name).read_text("direct_url.json") or ""
+        data = json.loads(raw) if raw else {}
+    except Exception:
+        return ""
+    info = data.get("vcs_info") if isinstance(data, dict) else None
+    if not isinstance(info, dict):
+        return ""
+    return str(info.get("commit_id") or "").strip()
 
 
 def _declared_requirements() -> list[str]:
@@ -47,6 +89,10 @@ def _missing_packages() -> list[str]:
                 have = version(req.name)
                 if req.specifier and have not in req.specifier:
                     missing.append(f"{req.name} {have} (need {req.specifier})")
+                else:
+                    pin_gap = vcs_pin_gap(raw, installed_vcs_commit(req.name))
+                    if pin_gap:
+                        missing.append(pin_gap)
                 continue
             except PackageNotFoundError:
                 missing.append(_requirement_name(raw) or raw)
@@ -60,6 +106,10 @@ def _missing_packages() -> list[str]:
             version(name)
         except PackageNotFoundError:
             missing.append(name)
+            continue
+        pin_gap = vcs_pin_gap(raw, installed_vcs_commit(name))
+        if pin_gap:
+            missing.append(pin_gap)
     return missing
 
 

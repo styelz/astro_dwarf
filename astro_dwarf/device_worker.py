@@ -2281,6 +2281,21 @@ def _station_credentials(ssid: str, password: str) -> tuple[str, str]:
     return ssid, password
 
 
+def sta_wifi_already_joined(config: dict[str, Any], ssid: str, password: str) -> bool:
+    """The telescope is already on this station network with a usable address.
+
+    dwarf_python_api 3.1.8 leaves that Wi-Fi in place. A hotspot address
+    still needs the station join.
+    """
+    if not ssid or not password or config.get("code") != 0:
+        return False
+    current_ssid = str(config.get("ssid") or "")
+    ip = str(config.get("ip") or "").strip()
+    if not ip or ip == "192.168.88.1" or _is_dwarf_hotspot(current_ssid):
+        return False
+    return current_ssid == ssid and str(config.get("psd") or "") == password
+
+
 def _run_netsh(*args: str) -> str:
     completed = subprocess.run(
         ["netsh", *args],
@@ -2624,6 +2639,13 @@ async def _ble_wifi_session(
                     "Station mode needs the router's Wi-Fi name and password. "
                     "Do not enter the Dwarf hotspot name."
                 )
+            if sta_wifi_already_joined(config, sta_ssid, sta_password):
+                report(f"Telescope is already on {sta_ssid} at {current_ip}")
+                return {
+                    "ip_address": current_ip,
+                    "ssid": current_ssid or sta_ssid,
+                    "wifi_mode": 2,
+                }
             report(f"Asking the telescope to join {sta_ssid}…")
             try:
                 sta = await write_and_wait(
