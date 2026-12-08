@@ -3,10 +3,6 @@
 If you find any bugs or have any suggestions for the application, please create an issue here:
 [https://github.com/styelz/astro_dwarf/issues/new/choose](https://github.com/styelz/astro_dwarf/issues/new/choose)
 
-- Releases now include a Mac Intel installer, Linux ARM packages, and a Flatpak.
-- Fixed Aladin staying blank the first time SKY is opened after a new install. It previously appeared only after restarting the app.
-- Fixed Aladin not loading at all after its chart and sky survey servers went offline. Name search and the Simbad pointer work again.
-- Links on the Aladin chart, such as Simbad pages, now open in a web browser. Previously, clicking them did nothing.
-- TELE and WIDE no longer swap the large preview with the inset. Use SWAP to exchange them.
-- The BURST panel no longer shows "Switch to photo mode for burst and timelapse" when photo mode is unavailable.
-- Fixed the joystick nudge arrows being cut off at the edge of the pad.
+- The first time you open Aladin on the SKY page, the map appears straight away. Previously that first visit could sit on “Loading Aladin Lite…” for about half a minute, and only the next open was quick.
+- The packaged Mac app now asks for Local Network and Bluetooth permission, so it can reach the telescope over Wi-Fi and set up its network. Previously a packaged build could be blocked from both while the same app launched from Terminal still worked.
+- When the telescope is already on the home Wi-Fi you entered, setup leaves that connection in place. Previously it asked the telescope to join the network again.
