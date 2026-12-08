@@ -68,10 +68,14 @@
   <div id="aladin-lite-div"></div>
   <script>
     window.__astroDwarfAtlas = window.__astroDwarfAtlas || {};
-    // The published api/v3/latest/aladin.js path is a 404 while CDS keeps
-    // that tree offline. The previewer at /AladinLite/ serves this build,
-    // which still installs window.A. The other two are tried if it fails.
+    // The chart library is shipped beside this page. The first Aladin visit
+    // used to download that 1.8 MB file from Strasbourg before the map could
+    // start, which is the long pause on a fresh launch. The browser cache
+    // made the following visit immediate. These remote copies run only when
+    // the local file is missing. The published api/v3/latest/aladin.js path
+    // has been a 404 while CDS keeps that tree offline.
     var ALADIN_SCRIPTS = [
+      "aladin_3.9.0-beta-idia-1.js",
       "https://aladin.cds.unistra.fr/AladinLite/aladin_3.9.0-beta-idia-1.js",
       "https://aladin.cds.unistra.fr/aladin_3.9.0-beta.js",
       "https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js"

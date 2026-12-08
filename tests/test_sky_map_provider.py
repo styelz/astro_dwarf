@@ -167,6 +167,10 @@ def test_atlas_target_tooltip_stays_above_location_box() -> None:
     _assert("transform: none" in html, "tooltip not over location box")
     _assert("skies.esac.esa.int/DSSColor" in html, "cors hips")
     _assert("aladin_3.9.0-beta-idia-1.js" in html, "working aladin.js")
+    scripts = html.split("var ALADIN_SCRIPTS = [", 1)[1].split("];", 1)[0]
+    _assert(scripts.strip().startswith('"aladin_3.9.0-beta-idia-1.js"'), scripts)
+    bundled = ROOT / "astro_dwarf" / "qml" / "sky_atlas" / "aladin_3.9.0-beta-idia-1.js"
+    _assert(bundled.is_file() and bundled.stat().st_size > 1_000_000, bundled.stat().st_size)
     _assert("vizier.idia.ac.za/viz-bin/nph-sesame" in html, "name search mirror")
     _assert('survey: "P/DSS2/color"' not in html, "irsa mirror")
     _assert("if (!window.A || !window.A.init)" in html, "wait for aladin.js")

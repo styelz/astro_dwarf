@@ -3,3 +3,7 @@ LGPL-3.0-or-later. Keep the Aladin logo and link visible in the atlas view.
 
 https://aladin.cds.unistra.fr/AladinLite/
 https://github.com/cds-astro/aladin-lite
+
+aladin_3.9.0-beta-idia-1.js is the Aladin Lite 3.9.0-beta build served with
+this page, the same file the atlas previously downloaded from
+https://aladin.cds.unistra.fr/AladinLite/aladin_3.9.0-beta-idia-1.js
