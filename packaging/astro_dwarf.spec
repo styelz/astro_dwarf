@@ -275,5 +275,13 @@ if sys.platform == "darwin":
             "CFBundleDisplayName": "Astro Dwarf",
             "CFBundleShortVersionString": VERSION,
             "NSHighResolutionCapable": True,
+            # macOS blocks LAN sockets and CoreBluetooth for apps that do not
+            # declare why they need them. A terminal launch is unaffected.
+            "NSLocalNetworkUsageDescription": (
+                "Astro Dwarf connects to your DWARF telescope over Wi-Fi."
+            ),
+            "NSBluetoothAlwaysUsageDescription": (
+                "Astro Dwarf uses Bluetooth to find your DWARF telescope and set up its Wi-Fi."
+            ),
         },
     )
